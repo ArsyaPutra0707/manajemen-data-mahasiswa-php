@@ -1,0 +1,90 @@
+/* =========================================
+   1. GLOBAL STYLES (Pengaturan Dasar & Tipografi)
+   ========================================= */
+* {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff; /* Putih bersih */
+    color: #333;
+}
+
+/* =========================================
+   2. LAYOUT UTAMA (Struktur Fleksibel)
+   ========================================= */
+.wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =========================================
+   3. SIDEBAR NAVIGATION (Menu Samping)
+   ========================================= */
+.sidebar {
+    width: 270px;
+    background-color: #ffffff;
+    border-right: 1px solid #ddd; 
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-brand {
+    padding: 25px 20px;
+    text-align: left;
+    margin-bottom: 10px;
+}
+
+.sidebar-menu {
+    flex-grow: 1;
+    padding-top: 10px;
+}
+
+.sidebar a {
+    color: #555;
+    text-decoration: none;
+    padding: 12px 20px;
+    display: block;
+    margin: 8px 15px;
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.sidebar a i {
+    margin-right: 12px;
+    font-size: 1.1rem;
+    vertical-align: middle;
+}
+
+/* Efek saat menu disorot (Hover) atau sedang aktif */
+.sidebar a:hover, .sidebar a.active {
+    background-color: #f4f4f4; 
+    color: #000;
+}
+
+.sidebar-footer {
+    padding: 20px;
+    border-top: 1px solid #ddd;
+}
+
+/* =========================================
+   4. KONTEN UTAMA (Area Kerja Kanan)
+   ========================================= */
+.main-content {
+    flex: 1;
+    padding: 40px;
+    height: 100vh;
+    overflow-y: auto;
+    background-color: #ffffff; 
+}
+
+/* =========================================
+   5. KOMPONEN UI (Elemen Visual)
+   ========================================= */
+.card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: none; 
+}
