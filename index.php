@@ -239,7 +239,7 @@ $daftarMahasiswa = $app->getData();
                                 <form method="GET" action="index.php" class="m-0 d-flex gap-2">
                                     <input type="hidden" name="page" value="mahasiswa">
                                     <div class="input-group input-group-sm">
-                                        <input type="text" name="cari_nim" class="form-control" placeholder="Cari NIM..." value="<?= htmlspecialchars($_GET['cari_nim'] ?? '') ?>">
+                                        <input type="text" name="cari_nim" class="form-control" style="min-width: 220px;" placeholder="Cari NIM (12 Angka/digit)" value="<?= htmlspecialchars($_GET['cari_nim'] ?? '') ?>">
                                         
                                         <select name="metode" class="form-select">
                                             <option value="binary" <?= (($_GET['metode'] ?? '') === 'binary') ? 'selected' : '' ?>>Binary</option>
@@ -276,16 +276,77 @@ $daftarMahasiswa = $app->getData();
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php if ($hasilPencarian): ?>
+                                    <?php if (isset($_GET['cari_nim']) && !empty($_GET['cari_nim']) && !$hasilPencarian): ?>
+                                        <tr><td colspan="8" class="text-center py-5 text-danger fw-bold"><i class="bi bi-search me-2"></i>Data dengan NIM "<?= htmlspecialchars($_GET['cari_nim']) ?>" tidak ditemukan.</td></tr>
+                                    <?php elseif ($hasilPencarian): ?>
                                         <tr class="table-warning">
                                             <td><?= htmlspecialchars($hasilPencarian->getNim()) ?></td>
-                                            <td class="fw-bold"><?= htmlspecialchars($hasilPencarian->getNama()) ?></td>
+                                            <td class="fw-bold"><?= htmlspecialchars(ucwords(strtolower($hasilPencarian->getNama()))) ?></td>
                                             <td><?= htmlspecialchars($hasilPencarian->getTanggalLahir()) ?></td>
                                             <td><?= htmlspecialchars($hasilPencarian->getProdi()) ?></td>
                                             <td><?= htmlspecialchars($hasilPencarian->getSemester()) ?></td>
                                             <td><?= htmlspecialchars($hasilPencarian->getKelas()) ?></td>
                                             <td><?= htmlspecialchars($hasilPencarian->getEmail()) ?></td>
-                                            <td>-</td>
+                                            <td>
+                                                <button type="button" class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#editModalCari<?= htmlspecialchars($hasilPencarian->getNim()) ?>">Edit</button>
+                                                
+                                                <form method="POST" action="?page=mahasiswa" style="display:inline;">
+                                                    <input type="hidden" name="nim_hapus" value="<?= htmlspecialchars($hasilPencarian->getNim()) ?>">
+                                                    <button type="submit" name="hapus" class="btn btn-sm btn-outline-danger" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
+                                                </form>
+
+                                                <div class="modal fade" id="editModalCari<?= htmlspecialchars($hasilPencarian->getNim()) ?>" tabindex="-1">
+                                                    <div class="modal-dialog">
+                                                        <div class="modal-content">
+                                                            <form method="POST" action="?page=mahasiswa">
+                                                                <div class="modal-header">
+                                                                    <h5 class="modal-title fw-bold">Edit Mahasiswa</h5>
+                                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                                </div>
+                                                                <div class="modal-body text-start bg-white">
+                                                                    <input type="hidden" name="nim_lama" value="<?= htmlspecialchars($hasilPencarian->getNim()) ?>">
+                                                                    
+                                                                    <div class="mb-3">
+                                                                        <label class="form-label text-muted">NIM</label>
+                                                                        <input type="text" name="nim_baru" class="form-control" value="<?= htmlspecialchars($hasilPencarian->getNim()) ?>" required maxlength="12">
+                                                                    </div>
+                                                                    <div class="mb-3">
+                                                                        <label class="form-label text-muted">Nama Lengkap</label>
+                                                                        <input type="text" name="nama_baru" class="form-control" value="<?= htmlspecialchars($hasilPencarian->getNama()) ?>" required>
+                                                                    </div>
+                                                                    <div class="mb-3">
+                                                                        <label class="form-label text-muted">Tanggal Lahir</label>
+                                                                        <input type="date" name="tgl_lahir_baru" class="form-control" value="<?= htmlspecialchars($hasilPencarian->getTanggalLahir() ?? '') ?>" required>
+                                                                    </div>
+                                                                    <div class="mb-3">
+                                                                        <label class="form-label text-muted">Program Studi</label>
+                                                                        <input type="text" name="prodi_baru" class="form-control" value="<?= htmlspecialchars($hasilPencarian->getProdi() ?? '') ?>" required>
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col-6 mb-3">
+                                                                            <label class="form-label text-muted">Semester</label>
+                                                                            <input type="number" name="semester_baru" class="form-control" value="<?= htmlspecialchars($hasilPencarian->getSemester() ?? '') ?>" required min="1" max="14">
+                                                                        </div>
+                                                                        <div class="col-6 mb-3">
+                                                                            <label class="form-label text-muted">Kelas</label>
+                                                                            <input type="text" name="kelas_baru" class="form-control" value="<?= htmlspecialchars($hasilPencarian->getKelas() ?? '') ?>" required>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="mb-3">
+                                                                        <label class="form-label text-muted">Email</label>
+                                                                        <input type="email" name="email_baru" class="form-control" value="<?= htmlspecialchars($hasilPencarian->getEmail() ?? '') ?>" required>
+                                                                    </div>
+
+                                                                </div>
+                                                                <div class="modal-footer">
+                                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                                                    <button type="submit" name="edit" class="btn btn-dark">Simpan Perubahan</button>
+                                                                </div>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
                                         </tr>
                                     <?php elseif (empty($daftarMahasiswa)): ?>
                                         <tr><td colspan="8" class="text-center py-4 text-muted">Belum ada data mahasiswa.</td></tr>
@@ -293,7 +354,7 @@ $daftarMahasiswa = $app->getData();
                                         <?php foreach ($daftarMahasiswa as $mhs): ?>
                                         <tr>
                                             <td><?= htmlspecialchars($mhs->getNim()) ?></td>
-                                            <td class="fw-bold"><?= htmlspecialchars($mhs->getNama()) ?></td>
+                                            <td class="fw-bold"><?= htmlspecialchars(ucwords(strtolower($mhs->getNama()))) ?></td>
                                             <td><?= htmlspecialchars($mhs->getTanggalLahir() ?? '-') ?></td>
                                             <td><?= htmlspecialchars($mhs->getProdi() ?? '-') ?></td>
                                             <td><?= htmlspecialchars($mhs->getSemester() ?? '-') ?></td>
